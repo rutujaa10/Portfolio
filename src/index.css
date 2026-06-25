@@ -1,0 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Outfit", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply antialiased text-zinc-900 bg-zinc-50;
+  min-height: 100vh;
+}
+
+/* Cinematic title in scroll video */
+.scroll-video-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 9vw, 8.5rem);
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+}
+
+/* Display headings in the rest of the portfolio */
+.display-heading {
+  font-family: var(--font-display);
+}
+
+.glass-pill {
+  @apply bg-white/20 backdrop-blur-md border border-white/30 rounded-full px-6 py-2 transition-all duration-300 hover:bg-white/40 hover:scale-105;
+}
+
+.glass-pill.active {
+  @apply bg-white/50 border-white/50 shadow-lg;
+}
