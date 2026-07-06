@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "motion/react";
 import { Github, Linkedin, FileText, Code } from "lucide-react";
 
-const TOTAL_FRAMES = 300;
+const TOTAL_FRAMES = 251;
 
 export function ScrollVideo() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -11,7 +11,6 @@ export function ScrollVideo() {
   const bitmapsRef = useRef<(ImageBitmap | null)[]>(new Array(TOTAL_FRAMES).fill(null));
   const currentFrameRef = useRef(-1);
   const rafRef = useRef(0);
-  const [loadedCount, setLoadedCount] = useState(0);
   const [isFirstFrameReady, setIsFirstFrameReady] = useState(false);
 
   const scrollMV = useMotionValue(0);
@@ -26,8 +25,6 @@ export function ScrollVideo() {
   // Phase 3 — End: "Resume." centered
   const phase3Opacity = useTransform(scrollMV, [0.80, 0.86, 0.93, 0.97], [0, 1, 1, 0]);
   const hintOpacity   = useTransform(scrollMV, [0, 0.07], [1, 0]);
-
-  const loadProgress = Math.round((loadedCount / TOTAL_FRAMES) * 100);
 
   // ── Draw ────────────────────────────────────────────────────────────────────
   function drawFrame(index: number) {
@@ -83,7 +80,6 @@ export function ScrollVideo() {
         if (!mounted) { bitmap.close(); return; }
         bitmapsRef.current[i] = bitmap;
         loaded++;
-        setLoadedCount(loaded);
         if (i === 0) {
           setIsFirstFrameReady(true);
           requestAnimationFrame(() => drawFrame(0));
@@ -93,7 +89,27 @@ export function ScrollVideo() {
       }
     }
 
-    for (let i = 0; i < TOTAL_FRAMES; i++) loadOne(i);
+    async function loadAll() {
+      // Stage 1: frame 0 alone — shows the page immediately
+      await loadOne(0);
+
+      // Stage 2: frames 1–49 concurrently (covers first ~16% of scroll)
+      const early: Promise<void>[] = [];
+      for (let i = 1; i < 50; i++) early.push(loadOne(i));
+      await Promise.all(early);
+
+      // Stage 3: remaining frames in batches of 20 (avoids flooding connections)
+      for (let start = 50; start < TOTAL_FRAMES; start += 20) {
+        if (!mounted) break;
+        const batch: Promise<void>[] = [];
+        for (let i = start; i < Math.min(start + 20, TOTAL_FRAMES); i++) {
+          batch.push(loadOne(i));
+        }
+        await Promise.all(batch);
+      }
+    }
+
+    loadAll();
 
     return () => {
       mounted = false;
@@ -145,19 +161,12 @@ export function ScrollVideo() {
 
         {/* ── Loading overlay ─────────────────────────────────────────────── */}
         {!isFirstFrameReady && (
-          <div className="absolute inset-0 z-30 bg-neutral-950 flex flex-col items-center justify-center gap-8">
-            <p className="text-white/30 text-[10px] tracking-[0.7em] uppercase font-light">
-              Loading Experience
-            </p>
-            <div className="w-72 h-px bg-white/10 relative rounded-full overflow-hidden">
-              <div
-                className="absolute inset-y-0 left-0 bg-white/40 rounded-full transition-all duration-300 ease-out"
-                style={{ width: `${loadProgress}%` }}
-              />
-            </div>
-            <p className="text-white/20 text-[11px] tabular-nums tracking-widest">
-              {loadProgress}%
-            </p>
+          <div className="absolute inset-0 z-30 bg-neutral-950 flex items-center justify-center">
+            <motion.div
+              animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.7, 0.3] }}
+              transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+              className="w-3 h-3 rounded-full bg-purple-500"
+            />
           </div>
         )}
 
