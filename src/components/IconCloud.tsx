@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { motion, useAnimation } from "framer-motion";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion, useAnimation } from "motion/react";
 
 interface IconCloudProps {
   images: string[];
@@ -16,9 +16,26 @@ interface IconPosition {
   src: string;
 }
 
-export const IconCloud: React.FC<IconCloudProps> = ({ images, radius = 200 }) => {
+export const IconCloud: React.FC<IconCloudProps> = ({ images, radius: baseRadius = 200 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [rotation, setRotation] = useState({ x: 0, y: 0 });
+  const [effectiveRadius, setEffectiveRadius] = useState(baseRadius);
   const controls = useAnimation();
+
+  // Measure container and clamp radius so icons don't overflow on mobile
+  const updateRadius = useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const { width, height } = el.getBoundingClientRect();
+    const maxRadius = Math.min(width, height) / 2.8; // leave room for icon size
+    setEffectiveRadius(Math.min(baseRadius, maxRadius));
+  }, [baseRadius]);
+
+  useEffect(() => {
+    updateRadius();
+    window.addEventListener("resize", updateRadius);
+    return () => window.removeEventListener("resize", updateRadius);
+  }, [updateRadius]);
 
   const icons = useMemo(() => {
     return images.map((src, i) => {
@@ -44,9 +61,9 @@ export const IconCloud: React.FC<IconCloudProps> = ({ images, radius = 200 }) =>
   const positionedIcons = useMemo(() => {
     return icons.map((icon) => {
       // Rotation around Y axis
-      let x = radius * Math.sin(icon.phi) * Math.cos(icon.theta + rotation.y);
-      let z = radius * Math.sin(icon.phi) * Math.sin(icon.theta + rotation.y);
-      let y = radius * Math.cos(icon.phi);
+      let x = effectiveRadius * Math.sin(icon.phi) * Math.cos(icon.theta + rotation.y);
+      let z = effectiveRadius * Math.sin(icon.phi) * Math.sin(icon.theta + rotation.y);
+      let y = effectiveRadius * Math.cos(icon.phi);
 
       // Rotation around X axis
       const cosX = Math.cos(rotation.x);
@@ -58,7 +75,7 @@ export const IconCloud: React.FC<IconCloudProps> = ({ images, radius = 200 }) =>
       z = newZ;
 
       // Projection and depth effects
-      const depth = (z + radius) / (2 * radius); // 0 to 1
+      const depth = (z + effectiveRadius) / (2 * effectiveRadius); // 0 to 1
       const scale = 0.5 + depth * 0.8;
       const opacity = 0.2 + depth * 0.8;
 
@@ -71,20 +88,23 @@ export const IconCloud: React.FC<IconCloudProps> = ({ images, radius = 200 }) =>
         opacity,
       };
     });
-  }, [icons, rotation, radius]);
+  }, [icons, rotation, effectiveRadius]);
+
+  // Scale icon size on small screens
+  const iconSize = effectiveRadius < 120 ? "w-9 h-9 p-1.5" : "w-12 h-12 p-2";
+  const iconOffset = effectiveRadius < 120 ? 18 : 24;
 
   return (
-    <div className="relative w-full h-full flex items-center justify-center" style={{ perspective: 1000 }}>
+    <div ref={containerRef} className="relative w-full h-full flex items-center justify-center" style={{ perspective: 1000 }}>
       <div className="relative" style={{ width: 0, height: 0, overflow: "visible" }}>
         {positionedIcons.map((icon) => (
           <motion.div
             key={icon.id}
             className="absolute flex items-center justify-center"
             style={{
-              // Offset by half icon size (24px) so icon is centered on its 3D coordinate
-              left: icon.x - 24,
-              top: icon.y - 24,
-              zIndex: Math.round(icon.z + radius),
+              left: icon.x - iconOffset,
+              top: icon.y - iconOffset,
+              zIndex: Math.round(icon.z + effectiveRadius),
             }}
             animate={{
               scale: icon.scale,
@@ -92,7 +112,7 @@ export const IconCloud: React.FC<IconCloudProps> = ({ images, radius = 200 }) =>
             }}
             transition={{ duration: 0.1, ease: "linear" }}
           >
-            <div className="w-12 h-12 p-2 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 flex items-center justify-center group hover:border-purple-500/50 transition-all duration-300 relative">
+            <div className={`${iconSize} bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 flex items-center justify-center group hover:border-purple-500/50 transition-all duration-300 relative`}>
               <div className="absolute inset-0 bg-purple-500/5 rounded-xl blur-sm group-hover:bg-purple-500/10 transition-colors" />
               <img
                 src={icon.src}

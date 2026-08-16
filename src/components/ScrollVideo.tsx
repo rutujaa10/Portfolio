@@ -15,7 +15,7 @@ export function ScrollVideo() {
 
   const scrollMV = useMotionValue(0);
   // Phase 0 — Left: visible from start, fades out at 18-26%
-  const introLeftOpacity  = useTransform(scrollMV, [0, 0.18, 0.26], [1, 1, 0]);
+  const introLeftOpacity = useTransform(scrollMV, [0, 0.18, 0.26], [1, 1, 0]);
   // Phase 0 — Right: fades IN on first scroll, then fades out with left
   const introRightOpacity = useTransform(scrollMV, [0, 0.10, 0.18, 0.26], [0, 1, 1, 0]);
   // Phase 1 — Head LEFT → text RIGHT: "Skilled in building…"
@@ -24,7 +24,7 @@ export function ScrollVideo() {
   const phase2Opacity = useTransform(scrollMV, [0.54, 0.62, 0.72, 0.80], [0, 1, 1, 0]);
   // Phase 3 — End: "Resume." centered
   const phase3Opacity = useTransform(scrollMV, [0.80, 0.86, 0.93, 0.97], [0, 1, 1, 0]);
-  const hintOpacity   = useTransform(scrollMV, [0, 0.07], [1, 0]);
+  const hintOpacity = useTransform(scrollMV, [0, 0.07], [1, 0]);
 
   // ── Draw ────────────────────────────────────────────────────────────────────
   function drawFrame(index: number) {
@@ -36,12 +36,12 @@ export function ScrollVideo() {
     if (!ctx) return;
 
     const dpr = window.devicePixelRatio || 1;
-    const cw  = canvas.width  / dpr;
-    const ch  = canvas.height / dpr;
+    const cw = canvas.width / dpr;
+    const ch = canvas.height / dpr;
 
     // Object-fit: cover — anchor near top so the robot face stays in frame
     const scale = Math.max(cw / bitmap.width, ch / bitmap.height);
-    const dw = bitmap.width  * scale;
+    const dw = bitmap.width * scale;
     const dh = bitmap.height * scale;
     const dx = (cw - dw) / 2;
     // When scaled image is taller than canvas, center-crop hides the face (top of image).
@@ -60,9 +60,9 @@ export function ScrollVideo() {
     const dpr = window.devicePixelRatio || 1;
     // Use the canvas's actual rendered size so it matches the sticky area
     // (which is calc(100vh - 2cm), below the purple header strip)
-    const w = canvas.clientWidth  || window.innerWidth;
+    const w = canvas.clientWidth || window.innerWidth;
     const h = canvas.clientHeight || window.innerHeight;
-    canvas.width  = w * dpr;
+    canvas.width = w * dpr;
     canvas.height = h * dpr;
     if (currentFrameRef.current >= 0) drawFrame(currentFrameRef.current);
   }
@@ -70,12 +70,12 @@ export function ScrollVideo() {
   // ── Load frames as ImageBitmaps (off-thread decode, GPU-resident) ────────────
   useEffect(() => {
     let mounted = true;
-    let loaded  = 0;
+    let loaded = 0;
 
     async function loadOne(i: number) {
       try {
-        const res    = await fetch(`/frame${i + 1}.png`);
-        const blob   = await res.blob();
+        const res = await fetch(`/frame${i + 1}.png`);
+        const blob = await res.blob();
         const bitmap = await createImageBitmap(blob);
         if (!mounted) { bitmap.close(); return; }
         bitmapsRef.current[i] = bitmap;
@@ -130,10 +130,10 @@ export function ScrollVideo() {
       const container = containerRef.current;
       if (!container) return;
 
-      const rect      = container.getBoundingClientRect();
-      const scrolled  = -rect.top;
+      const rect = container.getBoundingClientRect();
+      const scrolled = -rect.top;
       const maxScroll = rect.height - window.innerHeight;
-      const progress  = Math.max(0, Math.min(1, scrolled / maxScroll));
+      const progress = Math.max(0, Math.min(1, scrolled / maxScroll));
 
       scrollMV.set(progress);
 
@@ -155,8 +155,8 @@ export function ScrollVideo() {
   return (
     <div ref={containerRef} style={{ height: "600vh" }} className="relative">
       <div
-        className="sticky w-full overflow-hidden"
-        style={{ top: "2cm", height: "calc(100vh - 2cm)" }}
+        className="hero-stage sticky w-full overflow-hidden"
+        style={{ top: "2cm" }}
       >
 
         {/* ── Loading overlay ─────────────────────────────────────────────── */}
@@ -187,7 +187,7 @@ export function ScrollVideo() {
         <div className="pointer-events-none absolute inset-0 z-20">
 
           {/* ── LEFT panel ─────────────────────────────────────────────────── */}
-          <div className="absolute left-10 md:left-16 inset-y-0 flex items-center w-[340px]">
+          <div className="absolute left-4 sm:left-10 md:left-16 inset-y-0 flex items-end sm:items-center pb-28 sm:pb-0 w-[85vw] sm:w-[340px]">
 
             {/* Phase 0 intro — "Hello, I'm / Rutuja Nalawade" — visible from start */}
             <motion.div
@@ -197,7 +197,7 @@ export function ScrollVideo() {
               <span className="text-xs tracking-[0.5em] text-purple-400/80 uppercase font-light">
                 Hello, I'm
               </span>
-              <h1 className="text-5xl md:text-7xl font-bold text-white leading-tight tracking-tight drop-shadow-[0_2px_24px_rgba(0,0,0,0.9)]">
+              <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold text-white leading-tight tracking-tight drop-shadow-[0_2px_24px_rgba(0,0,0,0.9)]">
                 Rutuja<br />Nalawade
               </h1>
             </motion.div>
@@ -205,7 +205,7 @@ export function ScrollVideo() {
             {/* Phase 1 — "Skilled in building…" */}
             <motion.p
               style={{ opacity: phase1Opacity }}
-              className="absolute text-xl md:text-2xl text-zinc-100 leading-relaxed font-light drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]"
+              className="absolute text-sm sm:text-xl md:text-2xl text-zinc-100 leading-relaxed font-light drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]"
             >
               Skilled in building end-to-end web applications using{" "}
               <span className="text-purple-300 font-semibold">
@@ -221,10 +221,10 @@ export function ScrollVideo() {
               <span className="text-xs tracking-[0.5em] text-purple-400/80 uppercase font-light pointer-events-none">
                 Who I Am
               </span>
-              <h2 className="text-5xl md:text-7xl font-bold text-white leading-tight tracking-tight drop-shadow-[0_2px_24px_rgba(0,0,0,0.9)] pointer-events-none">
+              <h2 className="text-3xl sm:text-5xl md:text-7xl font-bold text-white leading-tight tracking-tight drop-shadow-[0_2px_24px_rgba(0,0,0,0.9)] pointer-events-none">
                 About<br />Me
               </h2>
-              <div className="flex flex-wrap gap-3 mt-4">
+              <div className="flex flex-wrap gap-2 sm:gap-3 mt-4">
                 <a
                   href="#"
                   className="flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-full font-semibold text-sm transition-all shadow-[0_0_20px_rgba(168,85,247,0.3)]"
@@ -259,7 +259,7 @@ export function ScrollVideo() {
           </div>
 
           {/* ── RIGHT panel ────────────────────────────────────────────────── */}
-          <div className="absolute right-10 md:right-16 inset-y-0 flex items-center w-[340px] justify-end">
+          <div className="absolute right-4 sm:right-10 md:right-16 inset-y-0 flex items-end sm:items-center pb-28 sm:pb-0 w-[85vw] sm:w-[340px] justify-end">
 
             {/* Phase 0 intro — role taglines — fades in on first scroll */}
             <motion.div
@@ -269,7 +269,7 @@ export function ScrollVideo() {
               <span className="text-xs tracking-[0.5em] text-purple-400/80 uppercase font-light">
                 Role
               </span>
-              <p className="text-4xl md:text-5xl font-bold text-white leading-tight tracking-tight drop-shadow-[0_2px_24px_rgba(0,0,0,0.9)]">
+              <p className="text-2xl sm:text-4xl md:text-5xl font-bold text-white leading-tight tracking-tight drop-shadow-[0_2px_24px_rgba(0,0,0,0.9)]">
                 Full Stack<br />Developer
               </p>
               <p className="text-sm text-purple-300/70 tracking-widest uppercase font-light mt-1">
@@ -283,7 +283,7 @@ export function ScrollVideo() {
             {/* Phase 2 — "Passionate about…" */}
             <motion.p
               style={{ opacity: phase2Opacity }}
-              className="absolute text-right text-xl md:text-2xl text-zinc-100 leading-relaxed font-light drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]"
+              className="absolute text-right text-sm sm:text-xl md:text-2xl text-zinc-100 leading-relaxed font-light drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]"
             >
               Passionate about{" "}
               <span className="text-purple-300 font-semibold">performance optimization</span>{" "}
@@ -293,7 +293,7 @@ export function ScrollVideo() {
             {/* Phase 3 — About Me description */}
             <motion.p
               style={{ opacity: phase3Opacity }}
-              className="absolute text-right text-lg md:text-xl text-zinc-200 leading-relaxed font-light drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]"
+              className="absolute text-right text-sm sm:text-lg md:text-xl text-zinc-200 leading-relaxed font-light drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]"
             >
               Final year Computer Engineering student at Vidyalankar Institute of Technology. I build full-stack web apps and AI-powered tools — from APIs to interactive UIs.{" "}
               <span className="text-purple-300 font-semibold">Interned at Accenture and DeepCytes Cyber Labs.</span>

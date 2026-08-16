@@ -103,7 +103,7 @@ export function HexagonBackground({
   return (
     <div
       ref={containerRef}
-      className={cn("fixed inset-0 overflow-hidden bg-neutral-950", className)}
+      className={cn("fixed inset-0 overflow-hidden bg-neutral-950 z-0", className)}
     >
       {/* Hexagon grid */}
       <div className="absolute inset-0 overflow-hidden">
