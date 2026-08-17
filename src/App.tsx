@@ -567,30 +567,21 @@ export default function App() {
               />
             </div>
 
-            <div className="text-center mb-6 sm:mb-8">
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3">
-                Let's <span className="text-purple-500">Connect</span>
-              </h2>
-              <p className="text-zinc-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Have a project in mind or just want to say hi? I'm always open to discussing new opportunities and creative ideas.
-              </p>
-            </div>
-
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 max-w-6xl mx-auto items-start">
               {/* Left: Send a Message Form */}
               <motion.div
                 initial={{ opacity: 0, x: -30 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                className="p-5 sm:p-6 rounded-[1.5rem] sm:rounded-[1.75rem] bg-white/[0.03] backdrop-blur-xl border border-white/10 shadow-2xl"
+                className="order-2 lg:order-1 p-6 sm:p-8 rounded-[1.5rem] sm:rounded-[2rem] bg-white/[0.03] backdrop-blur-xl border border-white/10 shadow-2xl"
               >
-                <div className="mb-5">
-                  <h2 className="text-xl sm:text-2xl font-bold text-white mb-1">Send a Message</h2>
-                  <p className="text-xs sm:text-sm text-zinc-500">I'll get back to you within 24 hours.</p>
+                <div className="mb-6">
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-1.5">Send a Message</h2>
+                  <p className="text-sm text-zinc-500">I'll get back to you within 24 hours.</p>
                 </div>
 
-                <form className="space-y-4">
-                  <div className="space-y-1.5">
+                <form className="space-y-5">
+                  <div className="space-y-2">
                     <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-500">
                       <User size={14} className="text-purple-500" />
                       Your Name
@@ -598,11 +589,11 @@ export default function App() {
                     <input
                       type="text"
                       placeholder="John Doe"
-                      className="w-full px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder:text-zinc-700 focus:outline-none focus:border-purple-500/50 focus:bg-white/[0.05] transition-all"
+                      className="w-full px-5 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder:text-zinc-700 focus:outline-none focus:border-purple-500/50 focus:bg-white/[0.05] transition-all"
                     />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-500">
                       <Mail size={14} className="text-purple-500" />
                       Your Email
@@ -610,26 +601,26 @@ export default function App() {
                     <input
                       type="email"
                       placeholder="john@example.com"
-                      className="w-full px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder:text-zinc-700 focus:outline-none focus:border-purple-500/50 focus:bg-white/[0.05] transition-all"
+                      className="w-full px-5 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder:text-zinc-700 focus:outline-none focus:border-purple-500/50 focus:bg-white/[0.05] transition-all"
                     />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-500">
                       <MessageSquare size={14} className="text-purple-500" />
                       Your Message
                     </label>
                     <textarea
-                      rows={3}
+                      rows={4}
                       placeholder="Tell me about your project..."
-                      className="w-full px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder:text-zinc-700 focus:outline-none focus:border-purple-500/50 focus:bg-white/[0.05] transition-all resize-none"
+                      className="w-full px-5 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder:text-zinc-700 focus:outline-none focus:border-purple-500/50 focus:bg-white/[0.05] transition-all resize-none"
                     ></textarea>
                   </div>
 
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    className="w-full py-3 rounded-xl bg-transparent border border-purple-500/30 text-white font-bold uppercase tracking-widest text-sm flex items-center justify-center gap-3 hover:bg-purple-500/10 hover:border-purple-500 transition-all group"
+                    className="w-full py-4 rounded-xl bg-transparent border border-purple-500/30 text-white font-bold uppercase tracking-widest text-sm flex items-center justify-center gap-3 hover:bg-purple-500/10 hover:border-purple-500 transition-all group"
                   >
                     Send Message
                     <Send size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
@@ -642,14 +633,14 @@ export default function App() {
                 initial={{ opacity: 0, x: 30 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                className="space-y-6 sm:space-y-7"
+                className="order-1 lg:order-2 space-y-6 sm:space-y-7"
               >
-                {/* Profile Photo */}
-                <div className="flex justify-center lg:justify-start">
-                  <div className="relative">
-                    <OrbitingDots radius={isSmUp ? 98 : 88} count={4} color="#a855f7" duration={15} />
+                {/* Photo and intro share a row, so the section reads in one screen */}
+                <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
+                  <div className="relative shrink-0">
+                    <OrbitingDots radius={isSmUp ? 100 : 88} count={4} color="#a855f7" duration={15} />
                     <OrbitingDots radius={isSmUp ? 112 : 100} count={3} color="#ec4899" duration={20} />
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full p-2 bg-gradient-to-tr from-purple-600 via-transparent to-purple-400 shadow-[0_0_50px_rgba(168,85,247,0.25)]">
+                    <div className="relative w-32 h-32 sm:w-44 sm:h-44 rounded-full p-2 bg-gradient-to-tr from-purple-600 via-transparent to-purple-400 shadow-[0_0_50px_rgba(168,85,247,0.25)]">
                       <div className="w-full h-full rounded-full overflow-hidden border-4 border-neutral-950 bg-neutral-900">
                         <img
                           src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop"
@@ -661,6 +652,15 @@ export default function App() {
                       <div className="absolute -top-3 -right-3 w-6 h-6 bg-purple-500 rounded-full blur-lg animate-pulse"></div>
                       <div className="absolute -bottom-3 -left-3 w-10 h-10 bg-purple-600/30 rounded-full blur-2xl"></div>
                     </div>
+                  </div>
+
+                  <div>
+                    <h2 className="text-3xl sm:text-4xl font-bold text-white mb-2 leading-tight">
+                      Let's <span className="text-purple-500">Connect</span>
+                    </h2>
+                    <p className="text-zinc-400 text-sm leading-relaxed">
+                      Have a project in mind or just want to say hi? I'm always open to discussing new opportunities and creative ideas.
+                    </p>
                   </div>
                 </div>
 
@@ -681,9 +681,9 @@ export default function App() {
                         key={idx}
                         href={item.href}
                         whileHover={{ x: 10 }}
-                        className="flex items-center gap-3.5 p-3 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-purple-500/30 hover:bg-white/[0.05] transition-all group"
+                        className="flex items-center gap-4 p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-purple-500/30 hover:bg-white/[0.05] transition-all group"
                       >
-                        <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all">
+                        <div className="w-11 h-11 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all">
                           <item.icon size={22} />
                         </div>
                         <div>
