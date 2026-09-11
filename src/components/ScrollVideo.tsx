@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "motion/react";
 import { Github, Linkedin, FileText, Code } from "lucide-react";
+import { ScrollFloatText } from "./ScrollFloatText";
+import { MoltenMetal } from "./MoltenMetal";
 
-const TOTAL_FRAMES = 251;
+const TOTAL_FRAMES = 211;
 
 export function ScrollVideo() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -14,17 +16,36 @@ export function ScrollVideo() {
   const [isFirstFrameReady, setIsFirstFrameReady] = useState(false);
 
   const scrollMV = useMotionValue(0);
-  // Phase 0 — Left: visible from start, fades out at 18-26%
-  const introLeftOpacity = useTransform(scrollMV, [0, 0.18, 0.26], [1, 1, 0]);
-  // Phase 0 — Right: fades IN on first scroll, then fades out with left
-  const introRightOpacity = useTransform(scrollMV, [0, 0.10, 0.18, 0.26], [0, 1, 1, 0]);
-  // Phase 1 — Head LEFT → text RIGHT: "Skilled in building…"
-  const phase1Opacity = useTransform(scrollMV, [0.26, 0.34, 0.46, 0.54], [0, 1, 1, 0]);
-  // Phase 2 — Head RIGHT → text LEFT: "Passionate about…"
-  const phase2Opacity = useTransform(scrollMV, [0.54, 0.62, 0.72, 0.80], [0, 1, 1, 0]);
+
+  // Phase choreography. The track is 350vh, so ~250vh (about 2000px) of actual
+  // scrolling covers 0 -> 1. Every beat is pulled into the front of that so the
+  // paired left/right text lands within a few scroll notches rather than a
+  // couple of screens. Fades are ~0.03 wide, roughly 60px of scroll.
+  //
+  // Blocks sharing a column stay strictly adjacent, never overlapping, so two
+  // paragraphs never ghost through each other in the same stack.
+  //
+  //   0.00 ─ 0.06   intro (name left / role right)
+  //   0.09 ──────────────────── 0.58   phase 1, LEFT  ("Skilled in…")
+  //        0.17 ─────────────── 0.58   phase 2, RIGHT ("Passionate…")
+  //                          0.68 ─ 0.93   phase 3 (Resume)
+  //
+  // Phase 1 holds through phase 2 and they clear together — opposite columns,
+  // so both read at once.
+
+  // Phase 0 — name on the left, role on the right, up from the very start.
+  const introLeftOpacity = useTransform(scrollMV, [0, 0.06, 0.09], [1, 1, 0]);
+  // The headline masks itself via ScrollFloatText, so this container just holds.
+  const introRightOpacity = useTransform(scrollMV, [0, 0.06, 0.09], [1, 1, 0]);
+  // Taglines trail the headline reveal so the right panel resolves in one beat.
+  const introRightSubOpacity = useTransform(scrollMV, [0.02, 0.05], [0, 1]);
+  // Phase 1 — LEFT column: "Skilled in building…". Held through phase 2.
+  const phase1Opacity = useTransform(scrollMV, [0.09, 0.12, 0.58, 0.62], [0, 1, 1, 0]);
+  // Phase 2 — RIGHT column: "Passionate about…". Clears with phase 1.
+  const phase2Opacity = useTransform(scrollMV, [0.17, 0.2, 0.58, 0.62], [0, 1, 1, 0]);
   // Phase 3 — End: "Resume." centered
-  const phase3Opacity = useTransform(scrollMV, [0.80, 0.86, 0.93, 0.97], [0, 1, 1, 0]);
-  const hintOpacity = useTransform(scrollMV, [0, 0.07], [1, 0]);
+  const phase3Opacity = useTransform(scrollMV, [0.68, 0.71, 0.93, 0.96], [0, 1, 1, 0]);
+  const hintOpacity = useTransform(scrollMV, [0, 0.03], [1, 0]);
 
   // ── Draw ────────────────────────────────────────────────────────────────────
   function drawFrame(index: number) {
@@ -49,6 +70,10 @@ export function ScrollVideo() {
     const dy = dh > ch ? 0 : (ch - dh) / 2;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // On hi-DPI screens the backing store is wider than the 1920x1080 source,
+    // so the resampler quality is visible.
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(bitmap, dx, dy, dw, dh);
     currentFrameRef.current = index;
   }
@@ -74,7 +99,7 @@ export function ScrollVideo() {
 
     async function loadOne(i: number) {
       try {
-        const res = await fetch(`/frame${i + 1}.png`);
+        const res = await fetch(`/frame${i + 1}.webp`);
         const blob = await res.blob();
         const bitmap = await createImageBitmap(blob);
         if (!mounted) { bitmap.close(); return; }
@@ -153,7 +178,7 @@ export function ScrollVideo() {
   }, [scrollMV]);
 
   return (
-    <div ref={containerRef} style={{ height: "600vh" }} className="relative">
+    <div ref={containerRef} style={{ height: "350vh" }} className="relative">
       <div
         className="hero-stage sticky w-full overflow-hidden"
         style={{ top: "2cm" }}
@@ -171,10 +196,38 @@ export function ScrollVideo() {
         )}
 
         {/* ── Canvas ──────────────────────────────────────────────────────── */}
+        {/* Molten background — scoped to this stage only, so the rest of the
+            page keeps its hexagon backdrop. */}
+        <div className="absolute inset-0 z-0">
+          <MoltenMetal
+            color1="#3b0764"
+            color2="#a855f7"
+            color3="#f5d0fe"
+            speed={0.22}
+            scale={4}
+            detail={3}
+            glow={1.5}
+            coreSize={0.1}
+            swirl={1}
+            fold={-0.2}
+            blackPoint={0.05}
+            brightness={1.15}
+            colorMode="molten"
+            grain
+            grainIntensity={0.04}
+            mouseInteraction
+            mouseStrength={0.25}
+            opacity={0.6}
+          />
+        </div>
+
+        {/* The frames are opaque black behind the robot, so a background
+            underneath would be invisible. `screen` knocks that black out and
+            lets the plasma read through it. */}
         <canvas
           ref={canvasRef}
-          className="absolute inset-0 w-full h-full"
-          style={{ display: "block" }}
+          className="absolute inset-0 w-full h-full z-[1]"
+          style={{ display: "block", mixBlendMode: "screen" }}
         />
 
         {/* ── Cinematic gradients ──────────────────────────────────────────── */}
@@ -197,7 +250,7 @@ export function ScrollVideo() {
               <span className="text-xs tracking-[0.5em] text-purple-400/80 uppercase font-light">
                 Hello, I'm
               </span>
-              <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold text-white leading-tight tracking-tight drop-shadow-[0_2px_24px_rgba(0,0,0,0.9)]">
+              <h1 className="text-3xl sm:text-5xl md:text-7xl font-black text-white leading-tight tracking-tight drop-shadow-[0_2px_24px_rgba(0,0,0,0.9)]">
                 Rutuja<br />Nalawade
               </h1>
             </motion.div>
@@ -259,25 +312,33 @@ export function ScrollVideo() {
           </div>
 
           {/* ── RIGHT panel ────────────────────────────────────────────────── */}
-          <div className="absolute right-4 sm:right-10 md:right-16 inset-y-0 flex items-end sm:items-center pb-28 sm:pb-0 w-[85vw] sm:w-[340px] justify-end">
+          <div className="absolute right-4 sm:right-12 md:right-24 xl:right-32 inset-y-0 flex items-end sm:items-center pb-28 sm:pb-0 w-[85vw] sm:w-[340px] justify-end">
 
-            {/* Phase 0 intro — role taglines — fades in on first scroll */}
+            {/* Phase 0 intro — headline floats up character by character on first scroll */}
             <motion.div
               style={{ opacity: introRightOpacity }}
               className="absolute flex flex-col items-end gap-3 text-right"
             >
-              <span className="text-xs tracking-[0.5em] text-purple-400/80 uppercase font-light">
-                Role
-              </span>
-              <p className="text-2xl sm:text-4xl md:text-5xl font-bold text-white leading-tight tracking-tight drop-shadow-[0_2px_24px_rgba(0,0,0,0.9)]">
-                Full Stack<br />Developer
-              </p>
-              <p className="text-sm text-purple-300/70 tracking-widest uppercase font-light mt-1">
+              <div className="text-2xl sm:text-4xl md:text-5xl font-black text-white leading-tight tracking-tight drop-shadow-[0_2px_24px_rgba(0,0,0,0.9)]">
+                <ScrollFloatText progress={scrollMV} rangeEnd={0.04} totalChars={19} charOffset={0}>
+                  Full Stack
+                </ScrollFloatText>
+                <ScrollFloatText progress={scrollMV} rangeEnd={0.04} totalChars={19} charOffset={10}>
+                  Developer
+                </ScrollFloatText>
+              </div>
+              <motion.p
+                style={{ opacity: introRightSubOpacity }}
+                className="text-sm text-purple-300/70 tracking-widest uppercase font-light mt-1"
+              >
                 Generative AI Builder
-              </p>
-              <p className="text-sm text-purple-300/50 tracking-widest uppercase font-light">
+              </motion.p>
+              <motion.p
+                style={{ opacity: introRightSubOpacity }}
+                className="text-sm text-purple-300/50 tracking-widest uppercase font-light"
+              >
                 Full Stack Developer &amp; AI Enthusiast
-              </p>
+              </motion.p>
             </motion.div>
 
             {/* Phase 2 — "Passionate about…" */}

@@ -1,11 +1,14 @@
 import { motion } from "motion/react";
-import { User, Code, Briefcase, GraduationCap, Trophy, Mail, Github, Linkedin, Twitter, FileText, Calendar, Building2, ChevronRight, ExternalLink, Globe, Award, Send, MessageSquare, MapPin, Phone, Instagram, Heart, AtSign, Facebook } from "lucide-react";
+import { User, Code, Briefcase, GraduationCap, Trophy, Mail, Github, Linkedin, Twitter, FileText, Calendar, Building2, ChevronRight, ExternalLink, Globe, Send, MessageSquare, MapPin, Phone, Instagram, Heart, AtSign, Facebook } from "lucide-react";
 import { useEffect, useState } from "react";
 import { HexagonBackground } from "@/src/components/HexagonBackground";
 import { IconCloud } from "@/src/components/IconCloud";
 import { TypingText } from "@/src/components/TypingText";
 import { OrbitingDots } from "@/src/components/OrbitingDots";
 import { ScrollVideo } from "@/src/components/ScrollVideo";
+import { AccordionGallery } from "@/src/components/AccordionGallery";
+import { SplashCursor } from "@/src/components/SplashCursor";
+import { ElectricBorder } from "@/src/components/ElectricBorder";
 
 const techLogos = [
   "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
@@ -24,7 +27,7 @@ const techLogos = [
   "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg",
   "https://www.vectorlogo.zone/logos/getpostman/getpostman-icon.svg",
   "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
-  "https://www.gstatic.com/lamda/images/gemini_sparkle_v002.svg",
+  "/gemini.svg",
   "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg",
   "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg",
   "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg",
@@ -110,6 +113,23 @@ export default function App() {
 
   return (
     <div className="min-h-screen font-sans relative bg-neutral-950 text-white">
+      {/* Fluid cursor trail across the whole site. Short stroke: dye and velocity
+          dissipate fast and each splat carries half the stock force, so the
+          trail reads as a glow near the pointer rather than a long ribbon. */}
+      <SplashCursor
+        DENSITY_DISSIPATION={5.5}
+        VELOCITY_DISSIPATION={3.5}
+        PRESSURE={0.1}
+        CURL={2.5}
+        SPLAT_RADIUS={0.18}
+        SPLAT_FORCE={4500}
+        COLOR_UPDATE_SPEED={10}
+        SHADING
+        RAINBOW_MODE={false}
+        COLOR="#A855F7"
+        zIndex={40}
+      />
+
       {/* Hexagon Background — fixed so it never causes overflow */}
       <HexagonBackground
         glowColor="rgba(168, 85, 247, 0.8)"
@@ -162,15 +182,15 @@ export default function App() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             whileHover={{ y: -5, borderColor: "rgba(168, 85, 247, 0.4)" }}
-            className="p-5 sm:p-10 rounded-[1.5rem] sm:rounded-[2.5rem] bg-white/5 backdrop-blur-md border border-white/10 shadow-2xl pointer-events-auto transition-all duration-300"
+            className="p-5 sm:p-8 rounded-[1.5rem] sm:rounded-[2rem] bg-white/5 backdrop-blur-md border border-white/10 shadow-2xl pointer-events-auto transition-all duration-300"
           >
-            <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-10 flex items-center gap-3 text-purple-400">
+            <h2 className="text-2xl sm:text-3xl font-bold mb-5 sm:mb-7 flex items-center gap-3 text-purple-400">
               <Code size={32} /> Tech Stack & Skills
             </h2>
 
             <div className="flex flex-col md:flex-row items-stretch gap-8 md:gap-12 lg:gap-20">
               {/* Left: Icon Cloud */}
-              <div className="w-full md:w-1/2 relative min-h-[280px] sm:min-h-[400px] lg:min-h-[500px] flex items-center justify-center bg-white/[0.02] rounded-3xl border border-white/5">
+              <div className="w-full md:w-1/2 relative min-h-[240px] sm:min-h-[320px] lg:min-h-[360px] flex items-center justify-center bg-white/[0.02] rounded-3xl border border-white/5">
                 <IconCloud images={techLogos} radius={180} />
               </div>
 
@@ -179,11 +199,11 @@ export default function App() {
 
               {/* Right: Skills List */}
               <div className="w-full md:w-1/2 flex flex-col justify-center">
-                <h3 className="text-xl font-semibold text-zinc-200 mb-6 sm:mb-8 uppercase tracking-widest flex items-center gap-2">
+                <h3 className="text-xl font-semibold text-zinc-200 mb-4 sm:mb-6 uppercase tracking-widest flex items-center gap-2">
                   <span className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></span>
                   Core Technologies
                 </h3>
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2.5">
                   {[
                     "React.js", "Next.js", "Node.js", "Express.js", "MongoDB",
                     "TypeScript", "JavaScript", "FastAPI", "MySQL",
@@ -204,7 +224,7 @@ export default function App() {
                       }}
                       whileTap={{ scale: 0.97 }}
                       transition={{ type: "spring", stiffness: 420, damping: 24 }}
-                      className="group relative overflow-hidden px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm font-medium text-zinc-300 cursor-default"
+                      className="group relative overflow-hidden px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-sm font-medium text-zinc-300 cursor-default"
                     >
                       {/* Light sweeps across the chip on hover */}
                       <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
@@ -216,7 +236,7 @@ export default function App() {
                 <motion.div
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
-                  className="mt-8 sm:mt-12 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-purple-500/10 to-transparent border border-purple-500/10 relative overflow-hidden group"
+                  className="mt-6 sm:mt-8 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-purple-500/10 to-transparent border border-purple-500/10 relative overflow-hidden group"
                 >
                   <div className="absolute top-0 left-0 w-1 h-full bg-purple-500"></div>
                   <p className="text-zinc-400 italic text-sm relative z-10 leading-relaxed">
@@ -514,37 +534,45 @@ export default function App() {
               <p className="text-zinc-500 text-base sm:text-lg">Beyond the code — leadership, competition, and recognition.</p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 w-full">
-              {[
+            <AccordionGallery
+              items={[
                 {
-                  icon: Trophy,
-                  title: "National-Level Basketball Champion",
-                  body: "Winner of National-Level Basketball Championship and represented University of Mumbai at the National level."
+                  image: "https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?q=80&w=900&auto=format&fit=crop",
+                  label: "National-Level Basketball Champion",
+                  description:
+                    "Winner of National-Level Basketball Championship and represented University of Mumbai at the National level."
                 },
                 {
-                  icon: Award,
-                  title: "Mumbai City Basketball Captain",
-                  body: "Captain of the Mumbai City Basketball Team — demonstrating leadership, teamwork, discipline, and performance under pressure."
+                  image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=900&auto=format&fit=crop",
+                  label: "Mumbai City Basketball Captain",
+                  description:
+                    "Captain of the Mumbai City Basketball Team — demonstrating leadership, teamwork, discipline, and performance under pressure."
                 },
                 {
-                  icon: Code,
-                  title: "Hackathons & Tech Competitions",
-                  body: "Participated in multiple hackathons and technical competitions, applying full-stack skills to build real-world solutions under time constraints."
+                  image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=900&auto=format&fit=crop",
+                  label: "Hackathons & Tech Competitions",
+                  description:
+                    "Participated in multiple hackathons and technical competitions, applying full-stack skills to build real-world solutions under time constraints."
                 }
-              ].map((item, idx) => (
-                <motion.div
-                  key={idx}
-                  whileHover={{ y: -5 }}
-                  className="p-5 sm:p-8 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm transition-all duration-300 hover:border-purple-500/30 flex flex-col items-center text-center group"
-                >
-                  <div className="w-16 h-16 mb-6 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all duration-300">
-                    <item.icon size={28} />
-                  </div>
-                  <h3 className="text-lg font-bold text-white mb-3 leading-tight">{item.title}</h3>
-                  <p className="text-zinc-500 text-sm leading-relaxed">{item.body}</p>
-                </motion.div>
-              ))}
-            </div>
+              ]}
+              defaultIndex={1}
+              accentColor="#a855f7"
+              overlayColor="#0a0a0a"
+              textColor="#ffffff"
+              height={440}
+              gap={10}
+              radius={24}
+              expandRatio={0.52}
+              orientation="horizontal"
+              duration={0.6}
+              ease="power3.out"
+              parallax={0.5}
+              tilt={8}
+              stagger={0.06}
+              trigger="hover"
+              grayscale
+              showLabels
+            />
           </motion.div>
 
           {/* Contact Section - Redesigned to match image */}
@@ -640,18 +668,22 @@ export default function App() {
                   <div className="relative shrink-0">
                     <OrbitingDots radius={isSmUp ? 100 : 88} count={4} color="#a855f7" duration={15} />
                     <OrbitingDots radius={isSmUp ? 112 : 100} count={3} color="#ec4899" duration={20} />
-                    <div className="relative w-32 h-32 sm:w-44 sm:h-44 rounded-full p-2 bg-gradient-to-tr from-purple-600 via-transparent to-purple-400 shadow-[0_0_50px_rgba(168,85,247,0.25)]">
-                      <div className="w-full h-full rounded-full overflow-hidden border-4 border-neutral-950 bg-neutral-900">
-                        <img
-                          src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop"
-                          alt="Rutuja Nalwade"
-                          className="w-full h-full object-cover"
-                          referrerPolicy="no-referrer"
-                        />
+                    {/* borderRadius 9999 clamps to half the box, so the traced
+                        path collapses to a pure circle, not a rounded square. */}
+                    <ElectricBorder color="#a855f7" speed={1} chaos={0.1} borderRadius={9999}>
+                      <div className="relative w-32 h-32 sm:w-44 sm:h-44 rounded-full p-2 bg-gradient-to-tr from-purple-600 via-transparent to-purple-400 shadow-[0_0_50px_rgba(168,85,247,0.25)]">
+                        <div className="w-full h-full rounded-full overflow-hidden border-4 border-neutral-950 bg-neutral-900">
+                          <img
+                            src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=800&auto=format&fit=crop"
+                            alt="Rutuja Nalwade"
+                            className="w-full h-full object-cover"
+                            referrerPolicy="no-referrer"
+                          />
+                        </div>
+                        <div className="absolute -top-3 -right-3 w-6 h-6 bg-purple-500 rounded-full blur-lg animate-pulse"></div>
+                        <div className="absolute -bottom-3 -left-3 w-10 h-10 bg-purple-600/30 rounded-full blur-2xl"></div>
                       </div>
-                      <div className="absolute -top-3 -right-3 w-6 h-6 bg-purple-500 rounded-full blur-lg animate-pulse"></div>
-                      <div className="absolute -bottom-3 -left-3 w-10 h-10 bg-purple-600/30 rounded-full blur-2xl"></div>
-                    </div>
+                    </ElectricBorder>
                   </div>
 
                   <div>
@@ -747,10 +779,7 @@ export default function App() {
                 {navItems.map((item) => (
                   <li key={item.id}>
                     <button
-                      onClick={() => {
-                        setActiveTab(item.id);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
+                      onClick={() => scrollToSection(item.id)}
                       className="text-zinc-500 hover:text-purple-400 transition-colors text-sm font-medium"
                     >
                       {item.label}
